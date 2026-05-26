@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
+import { getLayoutTabs } from 'fumadocs-ui/layouts/shared';
 import { createServerFn } from '@tanstack/react-start';
-import { slugsToMarkdownPath, source } from '@/lib/source';
+import { i18n } from '@/lib/i18n';
+import { markdownPathToSlugs, source } from '@/lib/source';
 import browserCollections from 'collections/browser';
 import {
   DocsBody,
@@ -18,11 +20,11 @@ import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { Suspense } from 'react';
 import { useMDXComponents } from '@/components/mdx';
 
-export const Route = createFileRoute('/docs/$')({
+export const Route = createFileRoute('/$lang/docs/$')({
   component: Page,
   loader: async ({ params }) => {
     const slugs = params._splat?.split('/') ?? [];
-    const data = await loader({ data: slugs });
+    const data = await loader({ data: { lang: params.lang, slugs } });
     await clientLoader.preload(data.path);
     return data;
   },
@@ -31,23 +33,32 @@ export const Route = createFileRoute('/docs/$')({
 const loader = createServerFn({
   method: 'GET',
 })
-  .inputValidator((slugs: string[]) => slugs)
+  .inputValidator((input: { lang: string; slugs: string[] }) => input)
   .middleware([staticFunctionMiddleware])
-  .handler(async ({ data: slugs }) => {
-    const page = source.getPage(slugs);
+  .handler(async ({ data }) => {
+    if (!i18n.languages.includes(data.lang as (typeof i18n.languages)[number])) {
+      throw notFound();
+    }
+
+    const page = source.getPage(markdownPathToSlugs(data.slugs), data.lang);
     if (!page) throw notFound();
+
+    const safeUrl = page.url.replace(/^\//, '');
+    const suffix = safeUrl.startsWith('docs/')
+      ? safeUrl.slice('docs/'.length)
+      : safeUrl;
 
     return {
       path: page.path,
-      markdownUrl: slugsToMarkdownPath(page.slugs).url,
-      pageTree: await source.serializePageTree(source.getPageTree()),
+      markdownUrl: `/${data.lang}/docs/${suffix}.md`,
+      pageTree: await source.serializePageTree(source.getPageTree(data.lang)),
+      locale: data.lang,
     };
   });
 
 const clientLoader = browserCollections.docs.createClientLoader({
   component(
     { toc, frontmatter, default: MDX },
-    // you can define props for the component
     {
       markdownUrl,
       path,
@@ -76,10 +87,22 @@ const clientLoader = browserCollections.docs.createClientLoader({
 });
 
 function Page() {
-  const { pageTree, path, markdownUrl } = useFumadocsLoader(Route.useLoaderData());
+  const { pageTree, path, markdownUrl, locale } = useFumadocsLoader(Route.useLoaderData());
+  const tabs = [
+    {
+      title: locale === 'cn' ? '中文文档' : 'Documentation',
+      url: `/${locale}/docs`,
+      description: locale === 'cn' ? '中文文档' : 'Main documentation',
+    },
+    ...getLayoutTabs(pageTree),
+  ];
 
   return (
-    <DocsLayout {...baseOptions()} tree={pageTree}>
+    <DocsLayout
+      {...baseOptions()}
+      tree={pageTree}
+      tabs={tabs}
+    >
       <Link to={markdownUrl} hidden />
       <Suspense>{clientLoader.useContent(path, { markdownUrl, path })}</Suspense>
     </DocsLayout>

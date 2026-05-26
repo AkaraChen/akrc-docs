@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { baseOptions } from '@/lib/layout.shared';
 import { appName } from '@/lib/shared';
+import { defaultLanguage } from '@/lib/i18n';
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -12,13 +13,7 @@ function Home() {
     <HomeLayout {...baseOptions()}>
       <div className="flex flex-col items-center justify-center text-center flex-1">
         <h1 className="font-medium text-xl mb-4">{appName}</h1>
-        <Link
-          to="/docs/$"
-          params={{
-            _splat: '',
-          }}
-          className="px-3 py-2 rounded-lg bg-fd-primary text-fd-primary-foreground font-medium text-sm mx-auto"
-        >
+        <Link to={`/${defaultLanguage}/docs`} className="px-3 py-2 rounded-lg bg-fd-primary text-fd-primary-foreground font-medium text-sm mx-auto">
           Open Docs
         </Link>
       </div>

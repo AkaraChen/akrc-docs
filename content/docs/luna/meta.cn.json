@@ -1,0 +1,11 @@
+{
+  "title": "Luna 文档",
+  "root": true,
+  "pages": [
+    "index",
+    "guide",
+    "concepts",
+    "operations",
+    "reference"
+  ]
+}

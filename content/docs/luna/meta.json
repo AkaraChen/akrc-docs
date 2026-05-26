@@ -1,0 +1,11 @@
+{
+  "title": "Luna",
+  "root": true,
+  "pages": [
+    "index",
+    "guide",
+    "concepts",
+    "operations",
+    "reference"
+  ]
+}
