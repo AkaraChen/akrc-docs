@@ -23,7 +23,7 @@ import { useMDXComponents } from '@/components/mdx';
 export const Route = createFileRoute('/$lang/docs/$')({
   component: Page,
   loader: async ({ params }) => {
-    const slugs = params._splat?.split('/') ?? [];
+    const slugs = params._splat?.split('/').filter(Boolean) ?? [];
     const data = await loader({ data: { lang: params.lang, slugs } });
     await clientLoader.preload(data.path);
     return data;
@@ -87,15 +87,8 @@ const clientLoader = browserCollections.docs.createClientLoader({
 });
 
 function Page() {
-  const { pageTree, path, markdownUrl, locale } = useFumadocsLoader(Route.useLoaderData());
-  const tabs = [
-    {
-      title: locale === 'cn' ? '中文文档' : 'Documentation',
-      url: `/${locale}/docs`,
-      description: locale === 'cn' ? '中文文档' : 'Main documentation',
-    },
-    ...getLayoutTabs(pageTree),
-  ];
+  const { pageTree, path, markdownUrl } = useFumadocsLoader(Route.useLoaderData());
+  const tabs = getLayoutTabs(pageTree);
 
   return (
     <DocsLayout
