@@ -2,16 +2,16 @@
 title: WORKFLOW.md 参考
 ---
 
-# WORKFLOW.md 参考
+`WORKFLOW.md` 是 Luna 的主配置文件。Luna 用它决定从哪里取任务、怎么调度、在哪里创建工作区，以及用什么命令启动 agent。
 
-`WORKFLOW.md` 是 Luna 大多数行为决策的来源。
+这个文件有两部分：
 
-它由两部分组成：
+- **front matter**：顶部的 YAML 配置。
+- **prompt body**：YAML 后面的正文，会作为指令交给 agent。
 
-- front matter（YAML 配置）
-- prompt body（发送给 agent 的指令）
+## 最小 Asahi 配置
 
-## 最小 Asahi 配置模板
+下面是一个适合本地试用的配置起点：
 
 ```yaml
 ---
@@ -47,24 +47,27 @@ runner:
 你是一个自动化编码代理。
 ```
 
-## 适合新手的关键配置
+第一次使用时，建议先把 `scheduler.max_concurrent` 调低到 `1` 或 `2`。等任务循环稳定后，再逐步提高并发。
 
-- `tracker`：任务来源配置
-- `runner`：代理命令与限制
-- `scheduler`：并发与重试
-- `polling`：轮询频率
-- `workspace`：临时 clone/checkout 创建位置
-- `hooks`：任务生命周期周边的可选钩子
+## 常改的配置
 
-## 为什么它们重要
+- `tracker`：任务来源。决定 Luna 连接 Asahi、GitHub Project 还是 Linear。
+- `runner`：agent 启动方式。决定执行哪个命令，以及使用什么权限和沙箱策略。
+- `scheduler`：调度规则。决定并发、最大轮次、失败后的重试间隔。
+- `polling`：轮询频率。决定 Luna 多久检查一次 tracker。
+- `workspace`：工作区位置。决定每个任务的临时目录放在哪里。
+- `hooks`：生命周期钩子。用于在任务前后接入额外脚本或限制超时。
 
-- 错误的调度设置可能导致系统过载。
-- 错误的 tracker 设置会造成长期无任务。
-- 错误的 runner 配置可能破坏沙箱行为。
+## 这些配置为什么重要
+
+- `tracker` 配错，Luna 可能一直找不到任务。
+- `scheduler` 太激进，可能让太多 agent 同时改代码。
+- `runner` 配错，agent 可能无法启动，或者权限不符合预期。
+- `workspace` 路径不合理，会让任务产物难以检查和清理。
 
 ## 从 Asahi 切到 GitHub Project
 
-仅需修改核心字段：
+通常只需要先改 `tracker`：
 
 ```yaml
 tracker:
@@ -73,10 +76,13 @@ tracker:
   project_number: 12
 ```
 
-`scheduler` 和 `runner` 通常可基本保持不变。
+`scheduler`、`runner`、`workspace` 通常可以继续沿用。切换后要重点检查状态名是否和 GitHub Project 里的看板状态一致。
 
-## 维护习惯
+## 修改后的检查
 
-- 保持 `tracker` 的状态名和看板真实状态一致。
-- 修改 `WORKFLOW.md` 后先验证语法再提交。
-- 如果开启热重载，重启通常自动完成；但首轮运行仍建议执行一次完整验证。
+每次改完 `WORKFLOW.md`，建议做这几件事：
+
+1. 确认 YAML 语法正确。
+2. 确认 tracker 的状态名和真实看板一致。
+3. 用低并发启动一次 `luna`。
+4. 观察是否能连接 tracker、发现任务、创建工作区、写回状态。

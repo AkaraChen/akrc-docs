@@ -1,100 +1,74 @@
 ---
-title: Getting Started (Beginner)
+title: Getting Started
 ---
 
+You do not need to learn Rust, databases, or web frameworks before using Luna. For the first run, focus on one complete loop: initialize the project, start Luna, and confirm that it can read work from a tracker and create a workspace.
 
+## Terms to know first
 
-You do not need to know Rust, databases, or web frameworks to start. You only need to know what to run and what to expect.
+- **Luna**: the long-running orchestrator.
+- **tracker**: the task source, such as Asahi, GitHub Project, or Linear.
+- **`.luna`**: the runtime workspace and state directory.
+- **`WORKFLOW.md`**: the configuration and prompt that control Luna.
 
-## 0) First 30 seconds: the mental model
+In short: you maintain tasks in the tracker, define rules in `WORKFLOW.md`, and Luna starts agents under those rules.
 
-- Luna is not a one-shot command tool. It is an orchestrator that keeps running.
-- `.luna` is workspace + state area for execution.
-- `luna` and Asahi/Luna trackers are connected by configuration, not by hidden magic.
+## Initialize the project
 
-If you remember one thing: **you control the loop by `WORKFLOW.md`, and you start it with `luna`**.
-
-## 1) The absolute minimum setup
-
-From your repository root:
+From the repository root:
 
 ```bash
 luna init
 ```
 
-`luna init` is only needed the first time in a repository.
+You usually run this once per repository. It creates or updates:
 
-This creates:
+- `WORKFLOW.md`: the main Luna configuration file.
+- `.env.luna`: optional runtime credentials and tokens.
+- `.gitignore`: entries for Luna workspaces, local databases, and other runtime files.
 
-- `WORKFLOW.md` – how Luna should work
-- `.env.luna` – optional runtime tokens
-- `.gitignore` entries for Luna workspaces and local Asahi DB
+After initialization, open `WORKFLOW.md` and confirm that `tracker` is the task source you want.
 
-Then start:
+## Start Luna
 
 ```bash
 luna
 ```
 
-## 2) What happens when Luna runs
+Luna keeps running. In a normal loop, it will:
 
-When you run `luna`, it behaves like this:
+1. Load the nearest `WORKFLOW.md`.
+2. Connect to the configured tracker.
+3. Poll for executable tasks.
+4. Create an isolated workspace for a selected task.
+5. Start an agent session.
+6. Write progress, results, or failure reasons back to the tracker.
+7. Retry, limit concurrency, and clean up completed workspaces according to configuration.
 
-1. Load nearest `WORKFLOW.md`.
-2. Start or connect to your selected tracker.
-3. Poll tracker states periodically.
-4. Pick candidate tasks.
-5. Create one workspace per task.
-6. Launch an agent session.
-7. Report progress and completion results back to the tracker and workspace logs.
-8. Retry if needed, and clean up finished workspace.
+## Recommended first run
 
-## 3) A beginner-safe workflow
+- Keep the default runner settings.
+- Set `max_concurrent` to `1` or `2`.
+- Start with Asahi if you want the fewest external dependencies.
+- Use only two commands at first: `luna init` and `luna`.
 
-Use this flow for your first week:
+## How to know it worked
 
-- Keep default runner config.
-- Keep `max_concurrent: 1~2`.
-- Keep tracker simple at first (Asahi local is usually the easiest).
-- Use only two commands:
-  - `luna init`
-  - `luna`
+The basic loop is healthy if you see these signs:
 
-## 4) Your first successful run checklist
+- `luna` starts and does not immediately exit.
+- The console shows tracker connection or polling logs.
+- The console shows task selection, workspace creation, or status update logs.
+- A new task directory appears under `.luna/workspaces/`.
+- The tracker issue receives a comment, status update, or progress update.
 
-- `luna init`
-- `.env.luna` exists (if required by your tracker)
-- `luna` starts and prints workspace/task lifecycle logs
-- `luna` starts and does not immediately exit
-- A new folder appears under `.luna/workspaces/`
+If the logs are noisy, do not read every line on the first run. Check whether Luna stays alive, finds work, and writes results back.
 
-If all are true, you are running correctly.
+## Common mistakes
 
-## 6) Read what to look for in Luna output
+- Running the command in the wrong directory, so Luna cannot find `WORKFLOW.md`.
+- Assuming Asahi-specific features exist in GitHub Project or Linear mode.
+- Manually editing runtime files under `.luna/workspaces`.
+- Treating Luna output as production-ready without human review and PR checks.
 
-During your first run, normal output usually contains:
-
-- "workflow loaded" / equivalent startup confirmation
-- tracker discovery and polling messages
-- candidate task selection
-- workspace creation log (`.luna/workspaces/...`)
-- progress updates and completion status
-
-If output is noisy, this is still fine. For beginners, look for these patterns only.
-
-## 7) Common mistakes for new users
-
-- Running commands from wrong folder (no `WORKFLOW.md` nearby)
-- Avoid assuming Asahi-only features are available in every tracker mode
-- Editing a task file directly in `.luna/workspaces` manually
-- Thinking Luna will create production-quality PRs without review and PR checks
-
-## 8) Why this is still safe for beginners
-
-- You control the workflow, not the agent.
-- You can always stop and inspect what changed.
-- Luna updates and posts comments so you have traceability.
-
-Next step:
-
-- Read [Core Concepts: Agents and Workflows](./../concepts/agentized-workflow)
+Next: [Asahi Local Mode](./quick-start-asahi).

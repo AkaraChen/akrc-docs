@@ -1,51 +1,43 @@
 ---
-title: Luna vs Asahi
+title: How Luna and Asahi differ
 ---
 
+When you are not sure whether a problem belongs to Luna or Asahi, ask: is this about how work is executed, or where task data lives?
 
+## Luna problems
 
-This is the key distinction.
+These usually belong to Luna:
 
-## Luna
+- Why a task was not scheduled.
+- Why one task ran, or several tasks ran.
+- Which runner starts the agent.
+- Whether a failed task should retry.
+- Where workspaces are created.
+- When comments and states are written back to the tracker.
 
-Luna = **orchestrator**.
+These behaviors mostly come from `scheduler`, `runner`, `workspace`, and `polling` in `WORKFLOW.md`.
 
-It is responsible for:
+## Asahi problems
 
-- watching the tracker
-- scheduling tasks
-- creating isolated workspaces
-- running agent turns
-- retrying and backoff
-- comment/state updates to the tracker
+These usually belong to Asahi:
 
-Luna does not own issue data model by itself.
+- How projects and issues are stored.
+- Which states an issue can have.
+- How comments, labels, and wiki nodes are stored.
+- Where the local database lives.
+- Whether the Asahi API returns task data correctly.
 
-## Asahi
+These are tracker data model questions. Luna consumes this data, but it does not become the issue database.
 
-Asahi = **tracker/data service**.
+## Simple rule
 
-It owns:
+- If the question is “why does Luna not run, how many tasks does it run, or what happens after failure,” check Luna configuration and logs first.
+- If the question is “does the task exist, what is its state, or did a comment get written,” check the tracker first. In Asahi mode, that means Asahi.
 
-- projects
-- issues
-- states
-- comments
-- labels
-- activity history
+## Common combinations
 
-Its API paths include:
+- Local trial: Luna + Asahi.
+- Existing GitHub Project workflow: Luna + GitHub Project.
+- Existing Linear workflow: Luna + Linear.
 
-- `/api/projects`
-- `/api/issues`
-When configured as `tracker: asahi`, Luna calls Asahi APIs to discover and update work.
-
-## Practical rule of thumb
-
-If a behavior question is about **“where to fetch/update tasks”**, it belongs to Asahi.
-
-If it is about **“how to run many tasks, with retries and limits”**, it belongs to Luna.
-
-## One more thing
-
-Luna can also use GitHub Project or Linear trackers. In those modes, Asahi is not required.
+As long as a tracker can provide tasks, Luna can act as the execution layer.

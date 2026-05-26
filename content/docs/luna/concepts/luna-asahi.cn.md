@@ -2,29 +2,45 @@
 title: Luna 和 Asahi
 ---
 
+Luna 和 Asahi 经常一起出现，但它们不是同一个东西。
 
+## Luna 做什么
 
-这两者属于不同层次，应该在心智模型中分开理解。
+Luna 是编排器。它关心的是“任务怎么被执行”：
 
-## Luna
+- 连接 tracker。
+- 挑选可以执行的任务。
+- 创建隔离工作区。
+- 启动 agent。
+- 控制并发、重试和退避。
+- 把进展和结果写回 tracker。
 
-- 负责编排：任务调度、工作区创建、代理执行、重试和汇报。
-- 入口命令：`luna`。
-- 支持多种 tracker（GitHub Project / Linear / Asahi）。
+Luna 不保存 issue 的事实来源。它读取 tracker 里的任务，然后按照 `WORKFLOW.md` 执行。
 
-## Asahi
+## Asahi 做什么
 
-- 负责 Issue、Project、Comment、状态与历史等数据模型与 API。
-- 默认本地数据库：SQLite（`sqlite://asahi.db?mode=rwc`）。
-- 可作为嵌入式本地服务，也可作为独立服务运行。
+Asahi 是 tracker 和数据服务。它关心的是“任务数据放在哪里”：
 
-## 它们如何协作
+- project
+- issue
+- 状态
+- 评论
+- 标签
+- wiki 节点
+- 活动历史
 
-- 在 `tracker: asahi` 模式下，Luna 通过 HTTP 调用 Asahi API 读取和更新任务。
-- Luna 从不保存任务事实来源（single source of truth），仅消费 tracker 数据并执行策略。
+本地模式下，Asahi 默认使用 SQLite 数据库，例如 `sqlite://asahi.db?mode=rwc`。
 
-## 何时使用哪一个
+## 它们如何配合
 
-- 本地试验或单人工作流：优先从 Asahi 开始。
-- 基于 GitHub Projects 的团队协作：选择 GitHub Project。
-- 需要不同看板模型时：考虑 Linear。
+当 `WORKFLOW.md` 里配置 `tracker.kind: asahi` 时，Luna 会通过 Asahi API 读取和更新任务。常见 API 路径包括：
+
+- `/api/projects`
+- `/api/issues`
+- `/api/projects/<project>/wiki`
+
+也就是说，Asahi 提供任务数据，Luna 负责把这些任务交给 agent 执行。
+
+## 什么时候不用 Asahi
+
+如果团队已经把任务放在 GitHub Project 或 Linear 里，可以直接让 Luna 连接这些 tracker。这个时候 Asahi 不是必需组件。

@@ -1,54 +1,43 @@
 ---
-title: Luna 与 Asahi 对比
+title: Luna 与 Asahi 的区别
 ---
 
+判断一个问题属于 Luna 还是 Asahi，可以先问一句：这是“怎么执行任务”的问题，还是“任务数据在哪里”的问题？
 
+## 属于 Luna 的问题
 
-这是关键区别。
+下面这些通常是 Luna 负责：
 
-## Luna
+- 为什么没有调度某个任务。
+- 为什么一次跑了多个任务，或只跑了一个任务。
+- agent 使用哪个 runner 启动。
+- 任务失败后是否重试。
+- 工作区创建在哪里。
+- 状态和评论什么时候写回 tracker。
 
-Luna = **编排器**。
+这些行为主要由 `WORKFLOW.md` 里的 `scheduler`、`runner`、`workspace`、`polling` 等配置决定。
 
-它负责：
+## 属于 Asahi 的问题
 
-- 监听 tracker
-- 调度任务
-- 创建隔离工作区
-- 执行代理轮次
-- 重试与退避
-- 向 tracker 写入评论与状态更新
+下面这些通常是 Asahi 负责：
 
-Luna 并不单独拥有 issue 的数据模型。
+- project 和 issue 如何保存。
+- issue 有哪些状态。
+- 评论、标签、wiki 节点如何存储。
+- 本地数据库放在哪里。
+- Asahi API 是否能正常返回任务数据。
 
-## Asahi
+这些问题和 tracker 数据模型有关。Luna 会消费这些数据，但不会把自己变成任务数据库。
 
-Asahi = **tracker / 数据服务**。
+## 一个简单判断
 
-它负责：
+- 问题是“Luna 为什么不跑、怎么跑、跑几个、失败怎么处理”：先看 Luna 配置和日志。
+- 问题是“任务是否存在、状态叫什么、评论有没有写入”：先看 tracker，Asahi 模式下就是看 Asahi。
 
-- 项目
-- issue
-- 状态
-- 评论
-- 标签
-- wiki 节点
-- 活动历史
+## 常见组合
 
-其 API 示例路径包括：
+- 本地试用：Luna + Asahi。
+- 已有 GitHub Project：Luna + GitHub Project。
+- 已有 Linear 流程：Luna + Linear。
 
-- `/api/projects`
-- `/api/issues`
-- `/api/projects/<project>/wiki`
-
-当配置为 `tracker: asahi` 时，Luna 会调用 Asahi API 来发现并更新工作。
-
-## 一个实用判断标准
-
-如果行为问题是**“从哪里读取/更新任务”**，则属于 Asahi。
-
-如果问题是**“如何并发跑多个任务、如何重试和限流”**，则属于 Luna。
-
-## 再补一条
-
-Luna 也可使用 GitHub Project 或 Linear tracker，在这些模式下不需要 Asahi。
+只要 tracker 能提供任务，Luna 就可以作为执行层接上去。

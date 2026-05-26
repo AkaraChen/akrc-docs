@@ -1,39 +1,39 @@
 ---
-title: Starter Commands
+title: Command Reference
 ---
 
+Luna has very few day-to-day commands. Most of the time, you initialize a repository once and then keep `luna` running.
 
+## `luna init`
 
-For end users, Luna is intentionally simple: two commands are expected in daily use.
-
-## 1) `luna init`
-
-Generate project workflow files and connect the repo to a tracker.
+Create the Luna configuration for the current repository.
 
 ```bash
 luna init
 ```
 
-When onboarding, run this once in your repository root and answer the interactive prompts.
+Run this from the repository root when you connect a project for the first time. It asks for tracker, credential, and runtime choices, then creates or updates:
 
-- If your team uses Asahi, choose Asahi when prompted.
-- For GitHub Project or Linear, follow their tracker prompts.
-- `.env.luna`, `WORKFLOW.md`, and runtime directories are created as needed.
+- `WORKFLOW.md`
+- `.env.luna`
+- `.gitignore` entries for Luna runtime directories
 
-## 2) `luna`
+If you choose Asahi, you can start local testing immediately. If you choose GitHub Project or Linear, confirm that the token in `.env.luna` has the required permissions.
 
-Start Luna orchestrator loop.
+## `luna`
+
+Start Luna's orchestration loop.
 
 ```bash
 luna
 ```
 
-This command is the engine. After startup, Luna takes care of:
+After startup, Luna keeps working:
 
-- discovering or reconnecting tracker state,
-- selecting runnable work,
-- creating temporary workspaces,
-- running the agent workflow,
-- and sending progress updates back to the configured system.
+- Connect to or start the configured tracker.
+- Poll for executable tasks.
+- Create task workspaces.
+- Start the runner and agent.
+- Write progress, results, or failure reasons back to the tracker.
 
-You usually do not need to run anything else from the command line.
+You usually do not need another Luna command. To stop it, press `Ctrl+C` in the terminal.

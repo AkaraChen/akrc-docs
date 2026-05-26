@@ -1,31 +1,32 @@
 ---
-title: Hello World
-description: Your favourite docs framework.
+title: Luna Docs
+description: Use Luna to connect coding agents to real task workflows.
 icon: Rocket
 ---
 
-Hey there! Fumadocs is the docs framework that also works on Tanstack Start!
+Luna puts coding agents inside a controlled loop: read work from a tracker, create an isolated workspace, run an agent, and write progress back.
 
-## Heading
-
-Hello World!
+If you just want to get it running, start here:
 
 <Cards>
-  <Card title="Learn more about Tanstack Start" href="https://tanstack.com/start" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card title="Getting Started" href="/en/docs/luna/guide/getting-started" />
+  <Card title="Asahi Local Mode" href="/en/docs/luna/guide/quick-start-asahi" />
+  <Card title="WORKFLOW.md Reference" href="/en/docs/luna/reference/workflow" />
 </Cards>
 
-### CodeBlock
+## Who this is for
 
-```ts
-console.log('Hello World');
+These docs are for people who are starting to connect coding agents to a project. You do not need to understand every internal detail first. Start with three ideas:
+
+- Luna runs the loop.
+- A tracker stores the tasks.
+- `WORKFLOW.md` tells Luna how to run.
+
+## Shortest path
+
+```bash
+luna init
+luna
 ```
 
-#### Table
-
-| Head                            | Description                         |
-| ------------------------------- | ----------------------------------- |
-| `hello`                         | Hello World                         |
-| very **important**              | Hey                                 |
-| _Surprisingly_                  | Fumadocs                            |
-| very long text that looks weird | hello world hello world hello world |
+On the first run, keep the default settings. Confirm that Luna can see tasks, create a workspace, and write status back to the tracker. After that loop works, tune concurrency, runner settings, retries, and other advanced options.

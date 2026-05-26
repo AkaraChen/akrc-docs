@@ -1,136 +1,48 @@
 ---
-title: Luna vs Asahi
+title: Agents and Workflows
 ---
 
+Luna is not about letting an agent decide what to do on its own. It puts an agent inside a defined workflow. Tasks come from a tracker, rules live in `WORKFLOW.md`, and the agent works inside those boundaries.
 
+## How one task runs
 
-This is the key distinction.
+A typical task goes through these stages:
 
-## Luna
+1. An executable issue appears in the tracker.
+2. Luna polls the tracker and decides whether the issue should be scheduled.
+3. Luna creates an isolated workspace for the task.
+4. The runner starts an agent with the issue content and `WORKFLOW.md`.
+5. The agent makes changes, reports progress, or explains why it failed.
+6. Luna writes the result back to the tracker and decides whether to continue, retry, or stop.
 
-Luna = **orchestrator**.
+The point is traceability. For each run, you should be able to answer where the task came from, who ran it, what happened, and where the result was recorded.
 
-It is responsible for:
+## What `WORKFLOW.md` controls
 
-- watching the tracker
-- scheduling tasks
-- creating isolated workspaces
-- running agent turns
-- retrying and backoff
-- comment/state updates to the tracker
+`WORKFLOW.md` contains two kinds of content:
 
-Luna does not own issue data model by itself.
+- YAML configuration: tells Luna which tracker to use, how to schedule work, and which runner to start.
+- Prompt instructions: tell the agent how to work.
 
-## Asahi
+Configuration changes how Luna runs. Prompt instructions change how the agent behaves. Keeping both in one file makes the automation rules easier to review and version.
 
-Asahi = **tracker/data service**.
+## Why Luna uses isolated workspaces
 
-It owns:
+Luna creates a separate workspace for each task instead of letting several agents edit the main working tree at once. That reduces a few risks:
 
-- projects
-- issues
-- states
-- comments
-- labels
-- wiki nodes
-- activity history
+- Tasks overwriting each other's changes.
+- Failed runs polluting the main workspace.
+- Losing track of which issue produced which diff.
 
-Its API paths include:
+The workspace is runtime state, not a long-term development directory. In normal use, Luna and the runner own it. Humans inspect it during debugging or review.
 
-- `/api/projects`
-- `/api/issues`
-- `/api/projects/<project>/wiki`
+## What humans still own
 
-When configured as `tracker: asahi`, Luna calls Asahi APIs to discover and update work.
+Luna can execute tasks automatically, but it does not replace engineering judgment. You still own:
 
-## Practical rule of thumb
+- Clear issues and acceptance criteria.
+- The boundaries and limits in `WORKFLOW.md`.
+- Review of agent-generated code.
+- The decision to merge a PR or ship a change.
 
-If a behavior question is about **“where to fetch/update tasks”**, it belongs to Asahi.
-
-If it is about **“how to run many tasks, with retries and limits”**, it belongs to Luna.
-
-## One more thing
-
-Luna can also use GitHub Project or Linear trackers. In those modes, Asahi is not required.
----
-title: WORKFLOW.md Reference
----
-
-# WORKFLOW.md Reference
-
-`WORKFLOW.md` is where most “how Luna behaves” decisions live.
-
-It has two parts:
-
-- front matter (YAML config)
-- prompt body (instructions sent to agent)
-
-## Minimal Asahi-oriented template
-
-```yaml
----
-tracker:
-  kind: asahi
-  db: ./asahi.db
-  port: 49305
-
-polling:
-  interval_ms: 30000
-
-workspace:
-  root: ./.luna/workspaces
-
-hooks:
-  timeout_ms: 60000
-
-scheduler:
-  max_concurrent: 4
-  max_turns: 20
-  retry_backoff_ms: 300000
-
-runner:
-  kind: codex
-  command: codex app-server
-  approval_policy: never
-  thread_sandbox: danger-full-access
-  turn_sandbox_policy:
-    type: dangerFullAccess
----
-# Luna Workflow
-
-You are an autonomous coding agent...
-```
-
-## Recommended sections for beginners
-
-- `tracker`: source of work items
-- `runner`: agent command and limits
-- `scheduler`: concurrency and retry
-- `polling`: loop frequency
-- `workspace`: where isolated clones/checkouts are created
-- `hooks`: optional command hooks around task lifecycle
-
-## Why these matter
-
-- Wrong scheduler settings can overload your system.
-- Wrong tracker settings can cause no tasks being picked.
-- Wrong runner settings may break sandbox behavior.
-
-## Switching from Asahi to GitHub Project
-
-Change only these essentials:
-
-```yaml
-tracker:
-  kind: github_project
-  owner: your-org
-  project_number: 12
-```
-
-Then you can keep scheduler and runner mostly unchanged.
-
-## Practical editing habits
-
-- Keep `tracker` states aligned with real board states.
-- Commit `WORKFLOW.md` changes after testing syntax.
-- Restart is automatic if using file reloading; but a clean first run is still recommended.
+Treat Luna as the execution layer, not the final decision maker.

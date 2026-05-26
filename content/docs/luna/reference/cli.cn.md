@@ -2,25 +2,25 @@
 title: 命令参考
 ---
 
+Luna 的日常命令很少。大多数时候，你只需要先初始化一次，然后长期运行 `luna`。
 
+## `luna init`
 
-面向终端用户，Luna 的命令故意精简：日常主要会用到两条。
-
-## 1）`luna init`
-
-生成项目工作流文件并把仓库与 tracker 连接起来。
+在当前仓库里生成 Luna 需要的配置。
 
 ```bash
 luna init
 ```
 
-首次接入时在仓库根目录执行一次，并按提示交互输入。
+首次接入一个项目时，在仓库根目录执行它。命令会按提示询问 tracker、凭证和运行方式，并生成或更新：
 
-- 团队使用 Asahi 时，提示中选择 Asahi。
-- 使用 GitHub Project 或 Linear 时，按对应 tracker 的提示配置。
-- 按需创建 `.env.luna`、`WORKFLOW.md` 与运行时目录。
+- `WORKFLOW.md`
+- `.env.luna`
+- Luna 运行时目录相关的 `.gitignore` 配置
 
-## 2）`luna`
+如果你选择 Asahi，初始化后可以直接进入本地试用流程。如果选择 GitHub Project 或 Linear，需要确认 `.env.luna` 里的 token 和权限可用。
+
+## `luna`
 
 启动 Luna 的编排循环。
 
@@ -28,12 +28,12 @@ luna init
 luna
 ```
 
-这是“主引擎”。启动后 Luna 会负责：
+启动后，Luna 会持续工作：
 
-- 发现或重连 tracker 状态
-- 选择可执行任务
-- 创建临时工作区
-- 执行代理工作流
-- 回填进展到配置的系统
+- 连接或启动配置好的 tracker。
+- 轮询可执行任务。
+- 为任务创建工作区。
+- 启动 runner 和 agent。
+- 把进展、结果或失败原因写回 tracker。
 
-通常不需要额外执行别的命令。
+通常不需要再手动执行其他 Luna 命令。需要停止时，在终端里按 `Ctrl+C`。

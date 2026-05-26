@@ -2,16 +2,16 @@
 title: WORKFLOW.md Reference
 ---
 
+`WORKFLOW.md` is Luna's main configuration file. Luna uses it to decide where tasks come from, how work is scheduled, where workspaces are created, and which command starts the agent.
 
+The file has two parts:
 
-`WORKFLOW.md` is where most “how Luna behaves” decisions live.
+- **front matter**: YAML configuration at the top.
+- **prompt body**: instructions below the YAML, passed to the agent.
 
-It has two parts:
+## Minimal Asahi configuration
 
-- front matter (YAML config)
-- prompt body (instructions sent to agent)
-
-## Minimal Asahi-oriented template
+This is a good starting point for local testing:
 
 ```yaml
 ---
@@ -44,27 +44,30 @@ runner:
 ---
 # Luna Workflow
 
-You are an autonomous coding agent...
+You are an automated coding agent.
 ```
 
-## Recommended sections for beginners
+For a first run, lower `scheduler.max_concurrent` to `1` or `2`. Raise concurrency only after the loop is stable.
 
-- `tracker`: source of work items
-- `runner`: agent command and limits
-- `scheduler`: concurrency and retry
-- `polling`: loop frequency
-- `workspace`: where isolated clones/checkouts are created
-- `hooks`: optional command hooks around task lifecycle
+## Settings you will change most
 
-## Why these matter
+- `tracker`: the task source. This decides whether Luna connects to Asahi, GitHub Project, or Linear.
+- `runner`: how the agent starts. This controls the command, permissions, and sandbox behavior.
+- `scheduler`: scheduling rules. This controls concurrency, maximum turns, and retry backoff.
+- `polling`: how often Luna checks the tracker.
+- `workspace`: where temporary task directories are created.
+- `hooks`: optional lifecycle hooks and timeout limits.
 
-- Wrong scheduler settings can overload your system.
-- Wrong tracker settings can cause no tasks being picked.
-- Wrong runner settings may break sandbox behavior.
+## Why these settings matter
 
-## Switching from Asahi to GitHub Project
+- If `tracker` is wrong, Luna may never find work.
+- If `scheduler` is too aggressive, too many agents may edit code at once.
+- If `runner` is wrong, the agent may fail to start or run with the wrong permissions.
+- If `workspace` points to the wrong place, task output becomes harder to inspect and clean up.
 
-Change only these essentials:
+## Switch from Asahi to GitHub Project
+
+Start by changing `tracker`:
 
 ```yaml
 tracker:
@@ -73,10 +76,13 @@ tracker:
   project_number: 12
 ```
 
-Then you can keep scheduler and runner mostly unchanged.
+You can usually keep `scheduler`, `runner`, and `workspace` unchanged. After switching, check that your configured state names match the real GitHub Project board.
 
-## Practical editing habits
+## After editing
 
-- Keep `tracker` states aligned with real board states.
-- Commit `WORKFLOW.md` changes after testing syntax.
-- Restart is automatic if using file reloading; but a clean first run is still recommended.
+After changing `WORKFLOW.md`:
+
+1. Confirm the YAML syntax is valid.
+2. Confirm tracker state names match the real board.
+3. Start `luna` with low concurrency.
+4. Watch for tracker connection, task discovery, workspace creation, and status updates.

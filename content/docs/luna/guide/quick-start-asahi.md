@@ -1,52 +1,57 @@
 ---
-title: Asahi-first Quick Start
+title: Asahi Local Mode
 ---
 
+If you want to try Luna with the least setup, start with Asahi. It runs the tracker locally, so you do not need to configure GitHub Project, Linear, or another hosted service first.
 
+## Why start with Asahi
 
-Asahi-first is the easiest onboarding path.
+- It has fewer moving parts for the first run.
+- Data stays local, so it is easy to inspect or reset.
+- Luna can read and update tasks through the Asahi API.
 
-## Why Asahi-first?
+## Start it
 
-- No external tracker setup required.
-- Local data + local state.
-- Works well for learning the Luna loop.
-
-## Step-by-step
+From the project root:
 
 ```bash
 luna init
-luna
 ```
 
-After init, open the workspace folder and check the generated `WORKFLOW.md` to confirm Asahi is selected.
+Choose Asahi during setup. When initialization finishes, open `WORKFLOW.md` and confirm that it contains a tracker configuration like this:
 
-Then start with:
+```yaml
+tracker:
+  kind: asahi
+```
+
+Then start Luna:
 
 ```bash
 luna
 ```
 
-## Asahi state model (important)
+If Luna connects to Asahi, finds tasks, and creates a `.luna/workspaces/...` directory, local mode is working.
+
+## Asahi states
+
+Asahi uses a small default issue workflow:
 
 - `Backlog`
 - `Todo`
 - `In Progress`
 - `Done`
 
-For Luna, active states by default are:
+Luna usually picks tasks from `Todo` and `In Progress`. `Done` is a terminal state and will not be scheduled again.
 
-- `Todo`
-- `In Progress`
+If you rename states, update `WORKFLOW.md` as well. Otherwise Luna may not find executable tasks.
 
-`Done` is terminal.
+## Run Asahi separately
 
-## Optional: use Luna and Asahi separately
-
-`luna` can auto-start Asahi when configured, but you can also run Asahi manually:
+Luna can start or connect to Asahi based on configuration. You can also start Asahi yourself:
 
 ```bash
 ROCKET_PORT=49305 asahi
 ```
 
-Then point `tracker.endpoint` at that URL in `WORKFLOW.md`.
+Then set `tracker.endpoint` in `WORKFLOW.md` to that service URL. This is useful when you need a fixed port, want to debug the API separately, or want multiple processes to share one Asahi service.
