@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { ArrowRight, BookOpenText, ExternalLink, FolderGit2, UserRound } from 'lucide-react';
 import type { Language } from '@/lib/i18n';
 
@@ -84,13 +85,14 @@ export function HomePage({ lang }: HomePageProps) {
               {t.description}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                href={`/${lang}/luna`}
+              <Link
+                to="/$lang/$"
+                params={{ lang, _splat: 'luna' }}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-fd-primary px-5 text-sm font-medium text-fd-primary-foreground transition-colors hover:bg-fd-primary/90"
               >
                 {t.primary}
                 <ArrowRight className="size-4" aria-hidden />
-              </a>
+              </Link>
               <a
                 href="https://akr.moe"
                 target="_blank"
