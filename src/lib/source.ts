@@ -2,11 +2,13 @@ import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docs } from 'collections/server';
 import { i18n } from '@/lib/i18n';
-import { docsRoute } from './shared';
 
 export const source = loader({
   source: docs.toFumadocsSource(),
-  baseUrl: docsRoute,
+  baseUrl: '',
+  url(slugs, locale) {
+    return `/${[locale, ...slugs].filter(Boolean).join('/')}`;
+  },
   i18n,
   plugins: [lucideIconsPlugin()],
 });

@@ -23,7 +23,7 @@ export default defineConfig({
 
       pages: [
         {
-          path: '/docs',
+          path: '/en/luna',
         },
         {
           path: '/api/search',

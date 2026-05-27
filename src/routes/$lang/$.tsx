@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { getLayoutTabs } from 'fumadocs-ui/layouts/shared';
 import { createServerFn } from '@tanstack/react-start';
@@ -20,7 +20,7 @@ import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { Suspense } from 'react';
 import { useMDXComponents } from '@/components/mdx';
 
-export const Route = createFileRoute('/$lang/docs/$')({
+export const Route = createFileRoute('/$lang/$')({
   component: Page,
   loader: async ({ params }) => {
     const slugs = params._splat?.split('/').filter(Boolean) ?? [];
@@ -44,13 +44,14 @@ const loader = createServerFn({
     if (!page) throw notFound();
 
     const safeUrl = page.url.replace(/^\//, '');
-    const suffix = safeUrl.startsWith('docs/')
-      ? safeUrl.slice('docs/'.length)
+    const localizedPrefix = `${data.lang}/`;
+    const suffix = safeUrl.startsWith(localizedPrefix)
+      ? safeUrl.slice(localizedPrefix.length)
       : safeUrl;
 
     return {
       path: page.path,
-      markdownUrl: `/${data.lang}/docs/${suffix}.md`,
+      markdownUrl: `/${data.lang}/${suffix}.md`,
       pageTree: await source.serializePageTree(source.getPageTree(data.lang)),
       locale: data.lang,
     };
@@ -96,7 +97,7 @@ function Page() {
       tree={pageTree}
       tabs={tabs}
     >
-      <Link to={markdownUrl} hidden />
+      <a href={markdownUrl} hidden />
       <Suspense>{clientLoader.useContent(path, { markdownUrl, path })}</Suspense>
     </DocsLayout>
   );

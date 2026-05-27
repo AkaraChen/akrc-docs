@@ -71,4 +71,4 @@ luna
 - 手动改 `.luna/workspaces` 里的运行时文件。
 - 以为 Luna 生成的改动可以跳过人工 review 和 PR 流程。
 
-下一步可以读：[Asahi 本地模式](./quick-start-asahi)。
+下一步可以读：[Asahi 本地模式](/cn/luna/guide/quick-start-asahi)。

@@ -1,11 +1,14 @@
 import { createRootRoute, HeadContent, Outlet, Scripts, useParams } from '@tanstack/react-router';
-import * as React from 'react';
 import appCss from '@/styles/app.css?url';
 import { RootProvider } from 'fumadocs-ui/provider/tanstack';
 import SearchDialog from '@/components/search';
 import { appName } from '@/lib/shared';
 import { docsI18n } from '@/lib/layout.shared';
-import { defaultLanguage, i18n } from '@/lib/i18n';
+import { defaultLanguage, isSupportedLanguage } from '@/lib/i18n';
+
+if (import.meta.env.DEV) {
+  void import('react-grab');
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -28,7 +31,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const { lang } = useParams({ strict: false }) as { lang?: string };
-  const activeLocale = lang && i18n.languages.includes(lang) ? lang : defaultLanguage;
+  const activeLocale = isSupportedLanguage(lang) ? lang : defaultLanguage;
 
   return (
     <html suppressHydrationWarning lang={activeLocale === 'cn' ? 'zh-CN' : 'en'}>

@@ -1,10 +1,7 @@
-export const appName = 'akrc docs website';
-export const docsRoute = '/docs';
-export const docsImageRoute = '/og/docs';
+export const appName = 'Akara Docs';
 
-// fill this with your actual GitHub info, for example:
 export const gitConfig = {
-  user: 'fuma-nama',
-  repo: 'fumadocs',
+  user: 'AkaraChen',
+  repo: 'akrc-docs',
   branch: 'main',
 };

@@ -1,16 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { source } from '@/lib/source';
-import { createFromSource } from 'fumadocs-core/search/server';
+import { flexsearchFromSource } from 'fumadocs-core/search/flexsearch';
 
-const server = createFromSource(source, {
-  // https://docs.orama.com/docs/orama-js/supported-languages
-  language: 'english',
+const server = flexsearchFromSource(source, {
+  localeMap: {
+    cn: 'cjk',
+  },
 });
 
 export const Route = createFileRoute('/api/search')({
   server: {
     handlers: {
-      GET: () => server.staticGET(),
+      GET: ({ request }) => server.GET(request),
     },
   },
 });

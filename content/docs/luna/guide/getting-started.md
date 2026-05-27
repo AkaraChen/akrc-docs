@@ -71,4 +71,4 @@ If the logs are noisy, do not read every line on the first run. Check whether Lu
 - Manually editing runtime files under `.luna/workspaces`.
 - Treating Luna output as production-ready without human review and PR checks.
 
-Next: [Asahi Local Mode](./quick-start-asahi).
+Next: [Asahi Local Mode](/en/luna/guide/quick-start-asahi).

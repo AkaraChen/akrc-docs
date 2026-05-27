@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { getLLMText, markdownPathToSlugs, source, } from '@/lib/source';
 import { i18n } from '@/lib/i18n';
 
-export const Route = createFileRoute('/$lang/docs/{$}.md')({
+export const Route = createFileRoute('/$lang/{$}.md')({
   server: {
     handlers: {
       GET: async ({ params }) => {
